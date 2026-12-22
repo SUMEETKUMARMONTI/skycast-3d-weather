@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import earthImg from "./assets/earth.png"; // add this image
 import indraImg from "./assets/indra.png"; // add this image
@@ -34,10 +34,7 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [units]);
 
-  useEffect(() => {
-    if (city) fetchWeatherByCity(city);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const request = useRef(0);
 
   const addToHistory = (newCity) => {
     const updated = [newCity, ...history.filter((c) => c !== newCity)].slice(0, 6);
@@ -51,7 +48,9 @@ function App() {
       return;
     }
     if (!cityName) return;
+    const id = ++request.current;
 
+    setForecast([]);
     setLoading(true);
     setError("");
 
@@ -78,17 +77,19 @@ function App() {
         throw new Error(forecastData.message || "Failed to fetch forecast");
       }
 
+      if (id !== request.current) return;
       setWeather(weatherData);
       setForecast(forecastData.list.slice(0, 10));
       setCity(cityName);
       localStorage.setItem("wm_city", cityName);
       addToHistory(cityName);
     } catch (err) {
+      if (id !== request.current) return;
       setError(err.message || "Something went wrong");
       setWeather(null);
       setForecast([]);
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   };
 
@@ -98,9 +99,11 @@ function App() {
       return;
     }
 
+    setForecast([]);
     setLoading(true);
     setError("");
 
+    const id = ++request.current;
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
@@ -124,20 +127,23 @@ function App() {
             throw new Error(forecastData.message || "Failed to fetch forecast");
           }
 
+          if (id !== request.current) return;
           setWeather(weatherData);
           setForecast(forecastData.list.slice(0, 10));
           setCity(weatherData.name);
           localStorage.setItem("wm_city", weatherData.name);
           addToHistory(weatherData.name);
         } catch (err) {
+          if (id !== request.current) return;
           setError(err.message || "Something went wrong");
           setWeather(null);
           setForecast([]);
         } finally {
-          setLoading(false);
+          if (id === request.current) setLoading(false);
         }
       },
       () => {
+        if (id !== request.current) return;
         setLoading(false);
         setError("Location permission denied.");
       }
@@ -246,7 +252,7 @@ function App() {
             <div>
               <h2>Next Hours Timeline</h2>
               <p className="forecast-sub">
-                3-hour forecast • {weather?.name || city || "City"}
+                3-hour forecast · local time • {weather?.name || city || "City"}
               </p>
             </div>
           </header>
@@ -257,7 +263,7 @@ function App() {
 
           <div className="forecast-strip">
             {forecast.map((item) => (
-              <ForecastBubble key={item.dt} item={item} unitSymbol={unitSymbol} />
+              <ForecastBubble key={item.dt} item={item} offset={weather?.timezone ?? 0} unitSymbol={unitSymbol} />
             ))}
           </div>
         </section>
@@ -399,7 +405,7 @@ function CurrentWeatherPanel({ weather, unitSymbol }) {
       <div className="current-metrics">
         <Metric value={`${temp}${unitSymbol}`} label="Temperature" />
         <Metric value={`${humidity}%`} label="Humidity" />
-        <Metric value={`${wind} m/s`} label="Wind" />
+        <Metric value={`${wind} ${unitSymbol === "°F" ? "mph" : "m/s"}`} label="Wind" />
         <Metric value={`${pressure} hPa`} label="Pressure" />
         <Metric value={`${Math.round(visibility / 1000)} km`} label="Visibility" />
       </div>
@@ -417,10 +423,10 @@ function Metric({ value, label }) {
 }
 
 /* ===== FORECAST BUBBLE ===== */
-function ForecastBubble({ item, unitSymbol }) {
-  const dt = new Date(item.dt * 1000);
-  const time = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  const day = dt.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+function ForecastBubble({ item, unitSymbol, offset }) {
+  const dt = new Date((item.dt + offset) * 1000);
+  const time = dt.toLocaleTimeString([], { timeZone: "UTC", hour: "2-digit", minute: "2-digit" });
+  const day = dt.toLocaleDateString([], { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
   const temp = Math.round(item.main.temp);
   const icon = item.weather?.[0]?.icon;
   const main = item.weather?.[0]?.main;
