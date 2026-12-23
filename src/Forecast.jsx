@@ -122,6 +122,7 @@ export default function Forecast({ data, f }) {
       <Chart hours={hours.slice(0, 24)} f={f} />
       <section>
         <h2>7-day outlook</h2>
+        <small>Conditions · Rain chance · High / Low</small>
         {d.time.map((day, i) => (
           <div className="dayrow" key={day}>
             <b>

@@ -331,3 +331,24 @@ footer {
     gap: 4px;
   }
 }
+
+.globe-wrap {
+  min-width: 0;
+}
+.globe-img {
+  object-fit: cover;
+  clip-path: circle(36%);
+  transform: scale(1.27) rotate(-12deg);
+}
+.globe-inner {
+  filter: drop-shadow(0 0 15px #50ceff66);
+}
+section p + p {
+  margin-top: 8px;
+}
+.dayrow span {
+  hyphens: auto;
+}
+.dayrow small:nth-child(3) {
+  color: var(--accent);
+}

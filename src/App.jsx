@@ -1,3 +1,4 @@
+import { advice } from "./advice";
 import { useEffect, useState, useRef } from "react";
 import "./App.css";
 import Search from "./Search";
@@ -96,7 +97,9 @@ export default function App() {
   const [light, theme] = useSaved("light", preference("wm_theme") === "light");
   const [history, remember] = useSaved("recent", []);
   const [stars, star] = useSaved("stars", []);
-  const [place, select] = useState(() => history[0] || london);
+  const [place, select] = useState(
+    () => history.find((p) => snapshot(p)) || history[0] || london,
+  );
   const [other, compare] = useState(null);
   const [message, say] = useState("");
   const locationRequest = useRef(0);
@@ -226,7 +229,8 @@ export default function App() {
                 <button onClick={state.refresh}>Refresh</button>
               </div>
               <small>
-                Saved {new Date(data.saved).toLocaleString()} · {data.timezone}
+                Updated {new Date(data.saved).toLocaleString()} ·{" "}
+                {data.timezone}
               </small>
               <dl>
                 {[
@@ -252,6 +256,15 @@ export default function App() {
               </dl>
             </section>
             <Forecast data={data} f={f} />
+            <section>
+              <h2>Plan your day</h2>
+              {advice(data).map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+              <small>
+                Forecast tips only · Check local alerts before heading out.
+              </small>
+            </section>
             <section>
               <h2>Compare cities</h2>
               <Search

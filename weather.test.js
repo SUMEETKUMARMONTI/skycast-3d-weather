@@ -12,3 +12,14 @@ test("history distinguishes coordinates and removes duplicates", () => {
   assert.equal(recent([london], london).length, 1);
   assert.equal(recent([london], { ...london, latitude: 42 }).length, 2);
 });
+
+import { advice } from "./src/advice.js";
+test("advice thresholds and missing readings", () => {
+  const daily = {
+    precipitation_probability_max: [50],
+    temperature_2m_max: [35],
+    uv_index_max: [6],
+  };
+  assert.equal(advice({ daily, hours: [], aqi: 101 }).length, 4);
+  assert.equal(advice({ daily, hours: [], aqi: null }).length, 3);
+});
