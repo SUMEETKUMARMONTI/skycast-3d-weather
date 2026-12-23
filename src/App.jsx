@@ -28,12 +28,6 @@ function App() {
     localStorage.setItem("wm_theme", theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (!city) return;
-    fetchWeatherByCity(city);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [units]);
-
   const request = useRef(0);
 
   const addToHistory = (newCity) => {
@@ -92,6 +86,13 @@ function App() {
       if (id === request.current) setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!city) return;
+    const start = setTimeout(() => fetchWeatherByCity(city), 0);
+    return () => clearTimeout(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [units]);
 
   const fetchWeatherByLocation = () => {
     if (!navigator.geolocation) {
