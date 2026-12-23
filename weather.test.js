@@ -23,3 +23,37 @@ test("advice thresholds and missing readings", () => {
   assert.equal(advice({ daily, hours: [], aqi: 101 }).length, 4);
   assert.equal(advice({ daily, hours: [], aqi: null }).length, 3);
 });
+
+test("history keeps the six most recent unique coordinates", () => {
+  const list = Array.from({ length: 9 }, (_, i) => ({
+    ...london,
+    longitude: i,
+  })).reduce(recent, []);
+  assert.deepEqual(
+    list.map((p) => p.longitude),
+    [8, 7, 6, 5, 4, 3],
+  );
+});
+test("outdoor advice filters past hours, high winds and poor air", () => {
+  const day = "2026-01-01T";
+  const data = {
+    current: { time: day + "09:30" },
+    aqi: 40,
+    daily: {
+      sunrise: [day + "06:00"],
+      sunset: [day + "17:00"],
+      temperature_2m_max: [22],
+      uv_index_max: [3],
+      precipitation_probability_max: [5],
+    },
+    hours: ["09", "10", "11", "18"].map((h) => ({
+      time: day + h + ":00",
+      t: 20,
+      wind: h === "10" ? 40 : 8,
+      code: 1,
+      rain: 5,
+    })),
+  };
+  assert.match(advice(data)[0], /11:00/);
+  assert.doesNotMatch(advice({ ...data, aqi: 130 }).join(" "), /11:00/);
+});

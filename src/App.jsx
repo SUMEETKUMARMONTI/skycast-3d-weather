@@ -28,17 +28,22 @@ function preference(key, fallback) {
   }
 }
 function useForecast(place) {
-  const [revision, reload] = useState(0);
+  const [revision, reload] = useState(null);
   const [state, set] = useState(null);
   useEffect(() => {
     if (!place) return;
     const controller = new AbortController();
-    const refresh = () => reload((v) => v + 1);
+    const refresh = () => reload({ place });
     const run = setTimeout(async () => {
       const cached = snapshot(place);
       set({ place, data: cached, loading: true });
       try {
-        const data = await forecast(place, controller.signal, revision > 0);
+        if (!navigator.onLine) throw Error("Offline");
+        const data = await forecast(
+          place,
+          controller.signal,
+          revision?.place === place,
+        );
         if (!controller.signal.aborted) set({ place, data });
       } catch {
         if (!controller.signal.aborted)
@@ -68,7 +73,7 @@ function useForecast(place) {
   }, [place, revision]);
   return {
     ...(state?.place === place ? state : { loading: true }),
-    refresh: () => reload((v) => v + 1),
+    refresh: () => reload({ place }),
   };
 }
 function Status({ state }) {
@@ -99,7 +104,9 @@ export default function App() {
   const [history, remember] = useSaved("recent", []);
   const [stars, star] = useSaved("stars", []);
   const [place, select] = useState(
-    () => history.find((p) => snapshot(p)) || history[0] || london,
+    () =>
+      history.find((p) => snapshot(p)) ||
+      (snapshot(london) ? london : history[0] || london),
   );
   const [other, compare] = useState(null);
   const [message, say] = useState("");
@@ -258,7 +265,7 @@ export default function App() {
             </section>
             <Forecast data={data} f={f} />
             <section>
-              <h2>Plan your day</h2>
+              <h2>Plan your day · {data.daily.time[0]}</h2>
               {advice(data).map((note) => (
                 <p key={note}>{note}</p>
               ))}
@@ -321,7 +328,7 @@ export default function App() {
         </p>
         <a href="https://open-meteo.com/">Weather by Open-Meteo</a> ·{" "}
         <a href="https://open-meteo.com/en/docs/air-quality-api">
-          CAMS via Open-Meteo
+          CAMS ENSEMBLE & global forecasts via Open-Meteo
         </a>{" "}
         · <a href="https://www.geonames.org/">GeoNames</a> ·{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>

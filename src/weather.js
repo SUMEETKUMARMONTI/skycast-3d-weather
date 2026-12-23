@@ -95,7 +95,17 @@ export function snapshot(place) {
   const data = read("forecasts", {})[id(place)];
   return data?.current?.time &&
     data.daily?.time?.length === 7 &&
-    data.hours?.length &&
+    data.hours?.length >= 24 &&
+    Array.isArray(data.hours) &&
+    [
+      "sunrise",
+      "sunset",
+      "temperature_2m_max",
+      "temperature_2m_min",
+      "weather_code",
+      "precipitation_probability_max",
+      "uv_index_max",
+    ].every((key) => data.daily[key]?.length === 7) &&
     valid(data.place)
     ? data
     : null;
@@ -132,7 +142,19 @@ export async function forecast(place, signal, force = false) {
     },
     signal,
   );
-  if (!Number.isFinite(current?.temperature_2m) || daily?.time?.length !== 7)
+  if (
+    !Number.isFinite(current?.temperature_2m) ||
+    ![
+      "time",
+      "sunrise",
+      "sunset",
+      "temperature_2m_max",
+      "temperature_2m_min",
+      "weather_code",
+      "precipitation_probability_max",
+      "uv_index_max",
+    ].every((key) => daily?.[key]?.length === 7)
+  )
     throw Error("Incomplete forecast");
   const hours = hourly.time
     .map((time, i) => ({

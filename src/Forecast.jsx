@@ -15,7 +15,7 @@ function Chart({ hours, f }) {
   const h = hours[index];
   return (
     <section className="chart">
-      <h2>Hourly forecast</h2>
+      <h2>Hourly forecast · {hours.length}h</h2>
       <div className="tabs">
         {Object.entries(labels).map(([k, label]) => (
           <button key={k} aria-pressed={key === k} onClick={() => change(k)}>
@@ -86,7 +86,7 @@ function Chart({ hours, f }) {
             onChange={(e) => select(+e.target.value)}
           />
           <div className="ticks">
-            {[0, 8, 16, 23].map((i) => (
+            {[0, 10, 20, hours.length - 1].map((i) => (
               <small key={i}>{hours[i].time.slice(11)}</small>
             ))}
           </div>
@@ -119,7 +119,7 @@ export default function Forecast({ data, f }) {
   const { daily: d, hours } = data;
   return (
     <div className="grid">
-      <Chart hours={hours.slice(0, 24)} f={f} />
+      <Chart hours={hours} f={f} />
       <section>
         <h2>7-day outlook</h2>
         <small>Conditions · Rain chance · High / Low</small>
