@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node build-worker.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test weather.test.js"
+    "test": "node --test weather.test.js",
+    "test:browser": "node browser.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

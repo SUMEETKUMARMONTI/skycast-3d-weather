@@ -1,0 +1,20 @@
+{
+  "name": "SkyCast 3D Weather",
+  "short_name": "SkyCast 3D",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1325",
+  "theme_color": "#141f35",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
