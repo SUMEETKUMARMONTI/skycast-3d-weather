@@ -1,3 +1,4 @@
+import MapPanel from "./MapPanel";
 import { advice } from "./advice";
 import { useEffect, useState, useRef } from "react";
 import "./App.css";
@@ -309,6 +310,7 @@ export default function App() {
                 </>
               )}
             </section>
+            <MapPanel data={data} f={f} second={other ? second.data : null} />
             <IndraCard condition={sky(c.weather_code)} />
           </>
         )}

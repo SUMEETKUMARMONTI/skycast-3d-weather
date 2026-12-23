@@ -352,3 +352,10 @@ section p + p {
 .dayrow small:nth-child(3) {
   color: var(--accent);
 }
+
+.world {
+  display: block;
+  max-width: 650px;
+  width: 100%;
+  margin: auto;
+}
